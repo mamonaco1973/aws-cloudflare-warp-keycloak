@@ -1,0 +1,19 @@
+.terraform
+*.tfstate
+*.tfstate.backup
+*.terraform.lock.hcl
+*.terraform.*
+*.pem
+
+# Timestamped backups from terraform state mv/rm (contain secrets)
+*.tfstate.*
+
+__pycache__/
+*.pyc
+
+# The lab user's email for one-time PIN enrollment (warp.tf). Never
+# commit it.
+02-servers/warp_user.auto.tfvars
+
+# Saved account settings that destroy.sh restores (warp_settings.sh).
+.state/
