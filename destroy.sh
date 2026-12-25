@@ -56,8 +56,10 @@ cf_api() {
 lab_email=$(sed -n 's/^warp_user_email *= *"\(.*\)"/\1/p' \
   02-servers/warp_user.auto.tfvars 2>/dev/null || true)
 
-# lab_devices: the IDs of WARP devices registered by this lab, the client
-# container (by its name) and the lab user's laptop (by email).
+# lab_devices: the IDs of WARP devices this lab registered, the client
+# container (by its name) and the lab user's laptop (by email). The older
+# /devices API finds them but cannot delete them; the same ID deletes the
+# device's registration and its physical-device record.
 lab_devices() {
   cf_api GET "devices?per_page=100" | jq -r --arg e "${lab_email}" '
     .result[]?
@@ -77,7 +79,8 @@ lab_devices() {
 echo "NOTE: Removing the WARP client and the lab's device registrations."
 ./warp_client.sh down
 for id in $(lab_devices); do
-  cf_api DELETE "devices/${id}" >/dev/null || true
+  cf_api DELETE "devices/registrations/${id}" >/dev/null || true
+  cf_api DELETE "devices/physical-devices/${id}" >/dev/null || true
 done
 
 # ==============================================================================
